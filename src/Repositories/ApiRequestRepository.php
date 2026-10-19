@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DjiaIps\Repositories;
+
+use wpdb;
+
+final readonly class ApiRequestRepository {
+
+	public const string TABLENAME = 'djia_ips_api_requests';
+
+	public function __construct(private wpdb $wpdb) {
+	}
+
+	public function table(): string {
+		return $this->wpdb->prefix . self::TABLENAME;
+	}
+
+	public function log(
+		string $endpoint,
+		?string $ips_order_id,
+		?int $http_status,
+		?string $request_body,
+		?string $response_body,
+		?string $error,
+		int $duration_ms
+	): void {
+		$this->wpdb->insert(
+			$this->table(),
+			[
+				'endpoint' => $endpoint,
+				'ips_order_id' => $ips_order_id,
+				'http_status' => $http_status,
+				'request_body' => $this->mask_token($request_body),
+				'response_body' => $this->mask_token($response_body),
+				'error' => $error === null ? null : mb_substr($error, 0, 500),
+				'duration_ms' => $duration_ms,
+				'created_at' => current_time('mysql'),
+			],
+			['%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s']
+		);
+	}
+
+	public function deleteOlderThan(string $before): int {
+		$deleted = $this->wpdb->query(
+			$this->wpdb->prepare("DELETE FROM {$this->table()} WHERE created_at < %s", $before)
+		);
+
+		return is_int($deleted) ? $deleted : 0;
+	}
+
+	private function mask_token(?string $body): ?string {
+		if ($body === null) {
+			return null;
+		}
+
+		return preg_replace('/("sessionToken"\s*:\s*")[^"]*(")/', '$1***$2', $body) ?? $body;
+	}
+
+	public static function schema(string $table, string $charset_collate): string {
+		return "CREATE TABLE {$table} (
+			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			endpoint VARCHAR(50) NOT NULL,
+			ips_order_id VARCHAR(20) DEFAULT NULL,
+			http_status SMALLINT(6) DEFAULT NULL,
+			request_body TEXT DEFAULT NULL,
+			response_body TEXT DEFAULT NULL,
+			error VARCHAR(500) DEFAULT NULL,
+			duration_ms INT(10) UNSIGNED DEFAULT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY  (id)
+		) {$charset_collate};";
+	}
+
+}

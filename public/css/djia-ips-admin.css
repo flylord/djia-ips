@@ -1,0 +1,26 @@
+.djia-ips-metabox .djia-ips-attempts {
+	margin-bottom: 8px;
+}
+
+.djia-ips-metabox .djia-ips-check-message {
+	margin-left: 6px;
+}
+
+.djia-ips-status-paid {
+	color: #00a32a;
+	font-weight: 600;
+}
+
+.djia-ips-status-failed,
+.djia-ips-status-error,
+.djia-ips-status-expired {
+	color: #d63638;
+}
+
+.djia-ips-filters {
+	margin: 12px 0;
+}
+
+.djia-ips-filters > * {
+	margin-right: 4px;
+}

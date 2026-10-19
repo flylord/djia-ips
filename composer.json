@@ -1,0 +1,23 @@
+{
+	"name": "djia/ips",
+	"description": "Djia IPS - IPS Skeniraj payment gateway for WooCommerce (Payten IPS PGW)",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"version": "1.0.0",
+	"require": {
+		"php": ">=8.4",
+		"symfony/http-foundation": "^6.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"DjiaIps\\": "src/"
+		}
+	},
+	"require-dev": {
+		"rector/rector": "^2.0"
+	},
+	"scripts": {
+		"rector": "rector process --dry-run",
+		"rector-fix": "rector process"
+	}
+}
