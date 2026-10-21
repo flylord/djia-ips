@@ -17,10 +17,7 @@ final readonly class IpsApi {
 
 	private const string PATH_CHECK_STATUS = '/ips/v2/checkStatus';
 
-	public function __construct(
-		private IpsRequestClient $client,
-		private TokenService $tokenService
-	) {
+	public function __construct(private IpsRequestClient $client, private TokenService $tokenService) {
 	}
 
 	/**
@@ -48,13 +45,7 @@ final readonly class IpsApi {
 	/**
 	 * @throws IpsRequestException
 	 */
-	public function checkStatus(
-		string $base_url,
-		string $user_id,
-		string $tid,
-		float|int|string $amount,
-		string $ips_order_id
-	): StatusResult {
+	public function checkStatus(string $base_url, string $user_id, string $tid, float|int|string $amount, string $ips_order_id): StatusResult {
 		$data = $this->tokenService->call(
 			$base_url,
 			$user_id,

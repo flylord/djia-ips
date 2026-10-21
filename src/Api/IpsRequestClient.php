@@ -22,15 +22,7 @@ final readonly class IpsRequestClient {
 	 *
 	 * @throws IpsRequestException
 	 */
-	public function post(
-		string $base_url,
-		string $endpoint,
-		string $path,
-		array $body,
-		?string $token = null,
-		array $required_fields = [],
-		?string $ips_order_id = null
-	): array {
+	public function post(string $base_url, string $endpoint, string $path, array $body, ?string $token = null, array $required_fields = [], ?string $ips_order_id = null): array {
 		$headers = [
 			'Content-Type' => 'application/json',
 			'Accept' => 'application/json',
