@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace DjiaIps\Http;
+namespace DjiaIps\Controllers;
 
 use DjiaIps\Enums\AttemptStatus;
 use DjiaIps\Enums\ReturnResult;
