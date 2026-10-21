@@ -20,6 +20,16 @@ final readonly class AttemptRepository {
 		return $this->wpdb->prefix . self::TABLENAME;
 	}
 
+	public function install(): void {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta(self::schema($this->table(), $this->wpdb->get_charset_collate()));
+	}
+
+	public function deinstall(): void {
+		$this->wpdb->query('DROP TABLE IF EXISTS ' . $this->table());
+	}
+
 	public function nextAttemptNumber(int $order_id): int {
 		$max = $this->wpdb->get_var(
 			$this->wpdb->prepare("SELECT MAX(attempt) FROM {$this->table()} WHERE order_id = %d", $order_id)

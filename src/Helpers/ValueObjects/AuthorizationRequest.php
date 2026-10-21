@@ -4,22 +4,17 @@ declare(strict_types=1);
 
 namespace DjiaIps\Helpers\ValueObjects;
 
-use DjiaIps\Helpers\Amount;
-
 final readonly class AuthorizationRequest {
-
-	public string $amount;
 
 	public function __construct(
 		public string $tid,
-		float|int|string $amount,
+		public string $amount,
 		public string $orderId,
 		public string $successSiteUrl,
 		public string $failSiteUrl,
 		public string $cancelSiteUrl,
 		public ?string $callbackUrl = null
 	) {
-		$this->amount = Amount::format($amount);
 	}
 
 	/**

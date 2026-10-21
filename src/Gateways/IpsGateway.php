@@ -16,28 +16,29 @@ final class IpsGateway extends WC_Payment_Gateway {
 
 	private const string CURRENCY = 'RSD';
 
-	private ConfigService $config;
+	public static function init(): self {
+		/* @var IpsGateway $gateway */
+		$gateway = Container::getInstance()->get(self::class);
 
-	private string $plugin_url;
+		$gateway->method_title = __('IPS Skeniraj', 'djia-ips');
+		$gateway->method_description = __('Plaćanje skeniranjem IPS QR koda preko Payten IPS PGW.', 'djia-ips');
 
-	public function __construct() {
-		$this->config = Container::getInstance()->get(ConfigService::class);
-		$this->plugin_url = plugin_dir_url(dirname(__DIR__, 2) . '/djia-ips.php');
+		$gateway->init_form_fields();
+		$gateway->init_settings();
 
+		$gateway->title = (string)$gateway->get_option('title');
+		$gateway->description = (string)$gateway->get_option('description');
+		$gateway->enabled = (string)$gateway->get_option('enabled');
+
+		add_action('woocommerce_update_options_payment_gateways_' . $gateway->id, [$gateway, 'process_admin_options']);
+
+		return $gateway;
+	}
+
+	public function __construct(private readonly ConfigService $config, private readonly string $plugin_url) {
 		$this->id = self::ID;
-		$this->method_title = __('IPS Skeniraj', 'djia-ips');
-		$this->method_description = __('Plaćanje skeniranjem IPS QR koda preko Payten IPS PGW.', 'djia-ips');
 		$this->has_fields = false;
 		$this->supports = ['products'];
-
-		$this->init_form_fields();
-		$this->init_settings();
-
-		$this->title = (string)$this->get_option('title');
-		$this->description = (string)$this->get_option('description');
-		$this->enabled = (string)$this->get_option('enabled');
-
-		add_action('woocommerce_update_options_payment_gateways_' . $this->id, [$this, 'process_admin_options']);
 	}
 
 	public function init_form_fields(): void {
@@ -94,9 +95,7 @@ final class IpsGateway extends WC_Payment_Gateway {
 		echo '<table class="widefat striped" style="max-width:600px"><tbody>';
 
 		foreach (ConfigService::CONSTANTS as $constant) {
-			$status = $this->config->isDefined($constant)
-				? esc_html__('definisano', 'djia-ips')
-				: '<strong style="color:#b32d2e">' . esc_html__('nedostaje', 'djia-ips') . '</strong>';
+			$status = $this->config->isDefined($constant) ? esc_html__('definisano', 'djia-ips') : '<strong style="color:#b32d2e">' . esc_html__('nedostaje', 'djia-ips') . '</strong>';
 
 			printf('<tr><td><code>%s</code></td><td>%s</td></tr>', esc_html($constant), $status);
 		}

@@ -9,29 +9,25 @@ use wpdb;
 
 final readonly class PluginService {
 
-	public function __construct(private wpdb $wpdb) {
+	public function __construct(
+		private wpdb $wpdb,
+		private AttemptRepository $attemptRepository,
+		private ApiRequestRepository $apiRequestRepository,
+	) {
 	}
 
 	public function install(): void {
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-
-		$charset_collate = $this->wpdb->get_charset_collate();
-
-		dbDelta(AttemptRepository::schema($this->wpdb->prefix . AttemptRepository::TABLENAME, $charset_collate));
-		dbDelta(ApiRequestRepository::schema($this->wpdb->prefix . ApiRequestRepository::TABLENAME, $charset_collate));
+		$this->attemptRepository->install();
+		$this->apiRequestRepository->install();
 	}
 
 	public function deactivate(): void {
 	}
 
 	public function uninstall(): void {
-		$this->drop_table(AttemptRepository::TABLENAME);
-		$this->drop_table(ApiRequestRepository::TABLENAME);
+		$this->attemptRepository->deinstall();
+		$this->apiRequestRepository->deinstall();
 		$this->delete_options('djia_ips_%');
-	}
-
-	private function drop_table(string $tablename): void {
-		$this->wpdb->query('DROP TABLE IF EXISTS ' . $this->wpdb->prefix . $tablename);
 	}
 
 	private function delete_options(string $pattern): void {

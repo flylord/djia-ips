@@ -17,6 +17,16 @@ final readonly class ApiRequestRepository {
 		return $this->wpdb->prefix . self::TABLENAME;
 	}
 
+	public function install(): void {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta(self::schema($this->table(), $this->wpdb->get_charset_collate()));
+	}
+
+	public function deinstall(): void {
+		$this->wpdb->query('DROP TABLE IF EXISTS ' . $this->table());
+	}
+
 	public function log(
 		string $endpoint,
 		?string $ips_order_id,

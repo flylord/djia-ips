@@ -25,7 +25,8 @@ final class MainDjiaIps {
 
 	public function __construct(
 		private readonly string $plugin_file,
-		private readonly PluginService $pluginService
+		private readonly PluginService $pluginService,
+		private readonly PaymentSchedulerService $schedulerService
 	) {
 	}
 
@@ -70,7 +71,7 @@ final class MainDjiaIps {
 	 * @return array<int, string|object>
 	 */
 	public function register_gateway(array $gateways): array {
-		$gateways[] = IpsGateway::class;
+		$gateways[] = IpsGateway::init();
 
 		return $gateways;
 	}
@@ -101,9 +102,7 @@ final class MainDjiaIps {
 	}
 
 	private function crons(): void {
-		/* @var PaymentSchedulerService $schedulerService */
-		$schedulerService = Container::getInstance()->get(PaymentSchedulerService::class);
-		$schedulerService->init();
+		$this->schedulerService->init();
 
 		/* @var ReconcileAction $reconcileAction */
 		$reconcileAction = Container::getInstance()->get(ReconcileAction::class);
@@ -127,7 +126,9 @@ final class MainDjiaIps {
 			return;
 		}
 
-		WP_CLI::add_command(IpsCommand::COMMAND_NAME, Container::getInstance()->get(IpsCommand::class));
+		/* @var IpsCommand $ipsCommand */
+		$ipsCommand = Container::getInstance()->get(IpsCommand::class);
+		WP_CLI::add_command(IpsCommand::COMMAND_NAME, $ipsCommand);
 	}
 
 	public function activate(): void {
@@ -135,9 +136,7 @@ final class MainDjiaIps {
 	}
 
 	public function deactivate(): void {
-		/* @var PaymentSchedulerService $schedulerService */
-		$schedulerService = Container::getInstance()->get(PaymentSchedulerService::class);
-		$schedulerService->unscheduleAll();
+		$this->schedulerService->unscheduleAll();
 
 		$this->pluginService->deactivate();
 	}

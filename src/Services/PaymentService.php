@@ -7,6 +7,7 @@ namespace DjiaIps\Services;
 use DjiaIps\Api\IpsApi;
 use DjiaIps\Enums\ReturnResult;
 use DjiaIps\Exceptions\IpsRequestException;
+use DjiaIps\Helpers\Amount;
 use DjiaIps\Helpers\ValueObjects\Attempt;
 use DjiaIps\Helpers\ValueObjects\AuthorizationRequest;
 use DjiaIps\Repositories\AttemptRepository;
@@ -42,7 +43,7 @@ final readonly class PaymentService {
 				$this->config->getUserId(),
 				new AuthorizationRequest(
 					$attempt->tid,
-					$attempt->amount,
+					Amount::format($attempt->amount),
 					$attempt->ipsOrderId,
 					$this->returnUrl(ReturnResult::Success, $attempt->returnToken),
 					$this->returnUrl(ReturnResult::Fail, $attempt->returnToken),

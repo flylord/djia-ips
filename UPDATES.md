@@ -1,3 +1,10 @@
+### 2026-10-21 12:00
+- [Change]: `Gateways\IpsGateway` gets `ConfigService` and `plugin_url` by constructor and is built by `IpsGateway::init()` through the Container, which also does the hooks, settings and labels; the constructor only assigns properties; `register_gateway()` registers that object instead of the class string, since WooCommerce would call `new` without arguments. `process_payment()` still takes `PaymentService` from the Container (single use).
+- [Change]: `AuthorizationRequest` constructor only assigns; `PaymentService` formats the amount with `Amount::format()` before building it.
+- [Change]: `AttemptRepository::install()` and `ApiRequestRepository::install()` run `dbDelta` for their own table; `PluginService::install()` calls them instead of building table names and schemas itself.
+- [Change]: `MainDjiaIps` takes `PaymentSchedulerService` by constructor instead of fetching it from the Container in `crons()` and `deactivate()`.
+- [Change]: `AttemptRepository::deinstall()` and `ApiRequestRepository::deinstall()` drop their own table; `PluginService` takes both repositories by constructor and `uninstall()` calls them. Option cleanup stays in `PluginService`.
+
 ### 2026-10-19 19:30
 - [New Feature]: Task 13 `Admin\OrderMetabox` on `add_meta_boxes` for `wc_get_page_screen_id('shop-order')`, reading the order from the passed `WC_Order` (or the post on the legacy screen). It lists every attempt (number, `orderId`, status, response code, RP reference) through `Templates\AttemptsTable`, with a "Proveri status" button. JS and CSS in `public/js/djia-ips-admin.js` and `public/css/djia-ips-admin.css`, enqueued only on the order screen.
 - [New Feature]: `Admin\AjaxHandler` (`wp_ajax_djia_ips_check_status`): nonce key `security`, capability `manage_woocommerce`, runs `PaymentStatusService::refresh()` on every attempt of the order and returns the re-rendered table. A bad nonce gives 403, an order without attempts 404.

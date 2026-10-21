@@ -11,7 +11,7 @@ under `temp/IPS/tasks/`.
 - Rector is FORBIDDEN to run. `rector.php`, the `rector/rector` dependency and the `composer rector` scripts stay untouched.
 - All commands run inside the `alteo-wordpress` container, never on the host.
 - `src/System/Container.php` and `ContainerNotCreatedException.php` are copied verbatim from `djia-bex`. Never modify them.
-- All `$wpdb` access lives in `src/Repositories/`, except `PluginService` (table creation and uninstall) and the migrations.
+- All `$wpdb` access lives in `src/Repositories/`, except `PluginService` (table creation and option cleanup) and the migrations. Dropping a table is `deinstall()` on its repository.
 - No new logging. API traffic goes to the `djia_ips_api_requests` table.
 - User facing strings are Serbian, wrapped in `__()` with the `djia-ips` text domain.
 
