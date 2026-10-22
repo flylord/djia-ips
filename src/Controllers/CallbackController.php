@@ -86,6 +86,8 @@ final readonly class CallbackController {
 	private function record(string $body, ?string $ips_order_id, int $http_status, ?string $error, int $started): void {
 		$this->apiRequests->log(
 			self::ENDPOINT,
+			'POST',
+			rest_url('djia-ips/v1/callback'),
 			$ips_order_id === null ? null : mb_substr($ips_order_id, 0, 20),
 			$http_status,
 			$body,

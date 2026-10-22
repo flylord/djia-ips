@@ -29,6 +29,8 @@ final readonly class ApiRequestRepository {
 
 	public function log(
 		string $endpoint,
+		string $method,
+		string $url,
 		?string $ips_order_id,
 		?int $http_status,
 		?string $request_body,
@@ -40,6 +42,8 @@ final readonly class ApiRequestRepository {
 			$this->table(),
 			[
 				'endpoint' => $endpoint,
+				'method' => $method,
+				'url' => mb_substr($url, 0, 500),
 				'ips_order_id' => $ips_order_id,
 				'http_status' => $http_status,
 				'request_body' => $this->mask_token($request_body),
@@ -48,7 +52,21 @@ final readonly class ApiRequestRepository {
 				'duration_ms' => $duration_ms,
 				'created_at' => current_time('mysql'),
 			],
-			['%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s']
+			['%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s']
+		);
+	}
+
+	public function lastId(): int {
+		return (int)$this->wpdb->get_var("SELECT COALESCE(MAX(id), 0) FROM {$this->table()}");
+	}
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function findAfter(int $id): array {
+		return (array)$this->wpdb->get_results(
+			$this->wpdb->prepare("SELECT * FROM {$this->table()} WHERE id > %d ORDER BY id", $id),
+			ARRAY_A
 		);
 	}
 
@@ -72,6 +90,8 @@ final readonly class ApiRequestRepository {
 		return "CREATE TABLE {$table} (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 			endpoint VARCHAR(50) NOT NULL,
+			method VARCHAR(10) DEFAULT NULL,
+			url VARCHAR(500) DEFAULT NULL,
 			ips_order_id VARCHAR(20) DEFAULT NULL,
 			http_status SMALLINT(6) DEFAULT NULL,
 			request_body TEXT DEFAULT NULL,

@@ -23,7 +23,7 @@ Activate the plugin in WordPress. The tables are created on activation and by th
 | Table | Purpose |
 |---|---|
 | `{prefix}djia_ips_attempts` | One row per payment attempt |
-| `{prefix}djia_ips_api_requests` | Log of API traffic |
+| `{prefix}djia_ips_api_requests` | Log of API traffic (endpoint, method, full URL, bodies, status) |
 
 Executed migrations are tracked in the option `djia_ips_executed_migrations`.
 
@@ -35,7 +35,7 @@ Declared on `before_woocommerce_init`: custom order tables (HPOS) compatible, ca
 
 - Order screen metabox "IPS Skeniraj": all attempts and a "Proveri status" button.
 - WooCommerce > IPS transakcije: filterable list of attempts for reconciliation.
-- `wp djia-ips status <order_id>` and `wp djia-ips reconcile`.
+- `wp djia-ips status <order_id>`, `wp djia-ips reconcile` and `wp djia-ips test-ips <order_id> [--wait]` (starts an IPS payment, prints the QR link, with `--wait` polls until the attempt is final, on failure prints the API error, request and response).
 - Daily Action Scheduler action `djia_ips_api_log_cleanup` deletes API log rows older than 90 days. Attempts are never deleted.
 
 ## Uninstall

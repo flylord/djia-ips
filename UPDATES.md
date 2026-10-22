@@ -1,3 +1,20 @@
+### 2026-10-22 13:00
+- [Change]: `djia_ips_api_requests` gets `method` and `url` columns (migration `add_method_url_to_api_requests`, `dbDelta` with the updated `ApiRequestRepository::schema()`); old rows keep `NULL`. `ApiRequestRepository::log()` takes `$method` and `$url` after `$endpoint`; `IpsRequestClient` logs `POST` and the full URL on every call, `CallbackController` logs `POST` and its own REST URL.
+- [Change]: `wp djia-ips test-ips` prints `METHOD URL (HTTP status, ms)`, then error, request and response of each failed call.
+- [Side Effect]: Verified in the container: migration ran and both columns exist, a failing run prints `POST https://ips.pgw.payten.com:9092/res/v1/generateToken (HTTP 401, 69 ms)` with request and response. That run added one `error` attempt row to order 661370. The callback logging path was not exercised.
+
+### 2026-10-22 12:30
+- [Change]: `wp djia-ips test-ips` always prints the request body above the response of a failed call; the `--verbose` flag is removed.
+
+### 2026-10-22 12:00
+- [Change]: `wp djia-ips test-ips` prints every `djia_ips_api_requests` row logged during the failed start (endpoint, HTTP status, duration, error, full response body); `--verbose` adds the request body. `ApiRequestRepository` gains `lastId()` and `findAfter()`; `IpsCommand` takes `ApiRequestRepository` by constructor.
+- [Side Effect]: Verified on order 661370: prints the `generateToken` HTTP 401 with the response body. That run added one `error` attempt row to that order.
+
+### 2026-10-22 11:30
+- [New Feature]: `wp djia-ips test-ips <order_id> [--wait] [--interval=<seconds>]` in `Commands\IpsCommand`: refuses a missing or paid order, calls `PaymentService::start()`, prints the attempt number, IPS order id and QR link; with `--wait` polls `PaymentStatusService::refresh()` until the attempt is final or `payment_timeout` passes. `IpsCommand` now takes `PaymentService` by constructor.
+- [Change]: Verified in the container: help output, unknown order error, and a test order (deleted afterwards) which stopped at the Payten `generateToken` HTTP 401 and was logged in `djia_ips_api_requests`.
+- [Side Effect]: Not verified: the success path and `--wait`, since the Payten test environment still answers 401.
+
 ### 2026-10-21 12:00
 - [Change]: `Gateways\IpsGateway` gets `ConfigService` and `plugin_url` by constructor and is built by `IpsGateway::init()` through the Container, which also does the hooks, settings and labels; the constructor only assigns properties; `register_gateway()` registers that object instead of the class string, since WooCommerce would call `new` without arguments. `process_payment()` still takes `PaymentService` from the Container (single use).
 - [Change]: `AuthorizationRequest` constructor only assigns; `PaymentService` formats the amount with `Amount::format()` before building it.
