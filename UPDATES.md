@@ -1,3 +1,10 @@
+### 2026-10-22 16:00
+- [Change]: `IpsRequestClient::post()` takes `$plain_text_field`; when the response is not JSON, the trimmed body is returned under that key. `IpsApi::eCommerce()` passes `qrCodeURL`, because Payten answers with the bare QR URL (HTTP 200, `https://ips.pgw.payten.com:9092/paytenQrCode?transactionId=...`) and not with the `{"qrCodeURL": ...}` JSON of the spec. A JSON response still works as before. `generateToken` and `checkStatus` still require JSON.
+
+### 2026-10-22 15:30
+- [Change]: `IpsRequestClient::post()` takes the terminal id and sends it as the `Terminal-Identification` header on every call that carries a token (`eCommerce`, `checkStatus`), as the headers screenshot in the PDF (page 5) shows; `generateToken` is unchanged. `IpsApi` passes the TID.
+- [Change]: `docs/IPS-PGW-Service-Specification.md` lists the three request headers, which the PDF only shows as an image.
+
 ### 2026-10-22 15:00
 - [Change]: `djia_ips_api_requests` gets a `request_headers` column (migration `add_request_headers_to_api_requests`); `IpsRequestClient` logs the sent headers with the bearer token masked as `Bearer *** (N chars)`; `wp djia-ips test-ips` prints them as `Headers:` above `Request:`. Old rows and callback rows keep `NULL`.
 

@@ -35,7 +35,9 @@ final readonly class IpsApi {
 				$request->toArray(),
 				$token,
 				['qrCodeURL'],
-				$request->orderId
+				$request->orderId,
+				$request->tid,
+				'qrCodeURL'
 			)
 		);
 
@@ -57,7 +59,8 @@ final readonly class IpsApi {
 				['tid' => $tid, 'amount' => Amount::format($amount), 'orderId' => $ips_order_id],
 				$token,
 				['responseCode', 'paymentReference'],
-				$ips_order_id
+				$ips_order_id,
+				$tid
 			)
 		);
 

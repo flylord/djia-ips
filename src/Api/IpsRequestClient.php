@@ -17,18 +17,22 @@ final readonly class IpsRequestClient {
 	/**
 	 * @param array<string, mixed> $body
 	 * @param string[] $required_fields Keys the decoded response must contain.
+	 * @param string|null $plain_text_field When set, a non JSON body is returned as [$plain_text_field => body].
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws IpsRequestException
 	 */
-	public function post(string $base_url, string $endpoint, string $path, array $body, ?string $token = null, array $required_fields = [], ?string $ips_order_id = null): array {
+	public function post(string $base_url, string $endpoint, string $path, array $body, ?string $token = null, array $required_fields = [], ?string $ips_order_id = null, ?string $tid = null, ?string $plain_text_field = null): array {
 		$headers = [
 			'Content-Type' => 'application/json',
 			'Accept' => 'application/json',
 		];
 		if ($token !== null && $token !== '') {
 			$headers['Authorization'] = 'Bearer ' . $token;
+			if ($tid !== null && $tid !== '') {
+				$headers['Terminal-Identification'] = $tid;
+			}
 		}
 
 		$request_body = (string)wp_json_encode($body);
@@ -63,6 +67,9 @@ final readonly class IpsRequestClient {
 		}
 
 		$decoded = json_decode($response_body, true);
+		if (!is_array($decoded) && $plain_text_field !== null && trim($response_body) !== '') {
+			$decoded = [$plain_text_field => trim($response_body)];
+		}
 		if (!is_array($decoded)) {
 			$message = __('Payten je vratio odgovor koji nije važeći JSON.', 'djia-ips');
 			$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms, $request_headers);

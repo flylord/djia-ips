@@ -86,6 +86,14 @@ After token generation has succeeded, the header of every subsequent request mus
 Authorization: Bearer xxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
+The request headers in the PDF example (an image there, not text) are:
+
+| Header                    | Value                                  |
+|---------------------------|----------------------------------------|
+| `Content-Type`            | `application/json`                     |
+| `Authorization`           | `Bearer <token>` (the `sessionToken`)  |
+| `Terminal-Identification` | the terminal ID, for example `TG236972` |
+
 ### 3.2 Authorization Request
 
 Service used to initiate and register a payment transaction.
