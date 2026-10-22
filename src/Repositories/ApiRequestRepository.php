@@ -36,7 +36,8 @@ final readonly class ApiRequestRepository {
 		?string $request_body,
 		?string $response_body,
 		?string $error,
-		int $duration_ms
+		int $duration_ms,
+		?string $request_headers = null
 	): void {
 		$this->wpdb->insert(
 			$this->table(),
@@ -46,13 +47,14 @@ final readonly class ApiRequestRepository {
 				'url' => mb_substr($url, 0, 500),
 				'ips_order_id' => $ips_order_id,
 				'http_status' => $http_status,
+				'request_headers' => $request_headers,
 				'request_body' => $this->mask_token($request_body),
 				'response_body' => $this->mask_token($response_body),
 				'error' => $error === null ? null : mb_substr($error, 0, 500),
 				'duration_ms' => $duration_ms,
 				'created_at' => current_time('mysql'),
 			],
-			['%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s']
+			['%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%d', '%s']
 		);
 	}
 
@@ -94,6 +96,7 @@ final readonly class ApiRequestRepository {
 			url VARCHAR(500) DEFAULT NULL,
 			ips_order_id VARCHAR(20) DEFAULT NULL,
 			http_status SMALLINT(6) DEFAULT NULL,
+			request_headers TEXT DEFAULT NULL,
 			request_body TEXT DEFAULT NULL,
 			response_body TEXT DEFAULT NULL,
 			error VARCHAR(500) DEFAULT NULL,

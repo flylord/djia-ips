@@ -12,6 +12,7 @@ use DjiaIps\Gateways\IpsGateway;
 use DjiaIps\Controllers\CallbackController;
 use DjiaIps\Controllers\ReturnController;
 use DjiaIps\Migrations\AddMethodUrlToApiRequests;
+use DjiaIps\Migrations\AddRequestHeadersToApiRequests;
 use DjiaIps\Migrations\CreateApiRequestsTable;
 use DjiaIps\Migrations\CreateAttemptsTable;
 use DjiaIps\Services\DatabaseMigrationService;
@@ -99,9 +100,13 @@ final class MainDjiaIps {
 		/* @var AddMethodUrlToApiRequests $method_url */
 		$method_url = Container::getInstance()->get(AddMethodUrlToApiRequests::class);
 
+		/* @var AddRequestHeadersToApiRequests $request_headers */
+		$request_headers = Container::getInstance()->get(AddRequestHeadersToApiRequests::class);
+
 		$migration_service->register_migration(CreateAttemptsTable::ID, $attempts_table);
 		$migration_service->register_migration(CreateApiRequestsTable::ID, $api_requests_table);
 		$migration_service->register_migration(AddMethodUrlToApiRequests::ID, $method_url);
+		$migration_service->register_migration(AddRequestHeadersToApiRequests::ID, $request_headers);
 
 		$migration_service->check_and_execute();
 	}

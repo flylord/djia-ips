@@ -75,7 +75,7 @@ final readonly class TokenService {
 			self::PATH_GENERATE_TOKEN,
 			['userId' => $user_id, 'tid' => $tid],
 			null,
-			['sessionToken', 'tokenExpiryTime']
+			['sessionToken']
 		);
 		$result = TokenResult::fromArray($data);
 

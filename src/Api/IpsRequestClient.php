@@ -32,6 +32,7 @@ final readonly class IpsRequestClient {
 		}
 
 		$request_body = (string)wp_json_encode($body);
+		$request_headers = $this->formatHeaders($headers);
 
 		$started = hrtime(true);
 		$url = rtrim($base_url, '/') . $path;
@@ -44,7 +45,7 @@ final readonly class IpsRequestClient {
 
 		if (is_wp_error($response)) {
 			$message = $response->get_error_message();
-			$this->log($endpoint, $url, $ips_order_id, null, $request_body, null, $message, $duration_ms);
+			$this->log($endpoint, $url, $ips_order_id, null, $request_body, null, $message, $duration_ms, $request_headers);
 			throw new IpsRequestException($message);
 		}
 
@@ -57,32 +58,54 @@ final readonly class IpsRequestClient {
 				__('Payten zahtev nije uspeo, HTTP status %d.', 'djia-ips'),
 				$status_code
 			);
-			$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms);
+			$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms, $request_headers);
 			throw new IpsRequestException($message, $status_code);
 		}
 
 		$decoded = json_decode($response_body, true);
 		if (!is_array($decoded)) {
 			$message = __('Payten je vratio odgovor koji nije važeći JSON.', 'djia-ips');
-			$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms);
+			$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms, $request_headers);
 			throw new IpsRequestException($message);
 		}
 
 		foreach ($required_fields as $field) {
 			if (!isset($decoded[$field]) || !is_scalar($decoded[$field]) || (string)$decoded[$field] === '') {
-				$message = sprintf(
-					/* translators: %s: response field name. */
-					__('Odgovor Payten-a ne sadrži polje %s.', 'djia-ips'),
-					$field
-				);
-				$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms);
+				$similar = $this->findSimilarField($decoded, $field);
+				$message = $similar === null
+					? sprintf(
+						/* translators: %s: response field name. */
+						__('Odgovor Payten-a ne sadrži polje %s.', 'djia-ips'),
+						$field
+					)
+					: sprintf(
+						/* translators: 1: expected field name, 2: field name Payten sent. */
+						__('Odgovor Payten-a ne sadrži polje %1$s, ali sadrži polje %2$s.', 'djia-ips'),
+						$field,
+						$similar
+					);
+				$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, $message, $duration_ms, $request_headers);
 				throw new IpsRequestException($message);
 			}
 		}
 
-		$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, null, $duration_ms);
+		$this->log($endpoint, $url, $ips_order_id, $status_code, $request_body, $response_body, null, $duration_ms, $request_headers);
 
 		return $decoded;
+	}
+
+	/**
+	 * @param array<mixed> $decoded
+	 */
+	private function findSimilarField(array $decoded, string $field): ?string {
+		foreach (array_keys($decoded) as $key) {
+			$key = (string)$key;
+			if ($key !== $field && levenshtein(strtolower($key), strtolower($field)) <= 2) {
+				return $key;
+			}
+		}
+
+		return null;
 	}
 
 	private function log(
@@ -93,9 +116,25 @@ final readonly class IpsRequestClient {
 		string $request_body,
 		?string $response_body,
 		?string $error,
-		int $duration_ms
+		int $duration_ms,
+		string $request_headers
 	): void {
-		$this->apiRequestRepository->log($endpoint, 'POST', $url, $ips_order_id, $http_status, $request_body, $response_body, $error, $duration_ms);
+		$this->apiRequestRepository->log($endpoint, 'POST', $url, $ips_order_id, $http_status, $request_body, $response_body, $error, $duration_ms, $request_headers);
+	}
+
+	/**
+	 * @param array<string, string> $headers
+	 */
+	private function formatHeaders(array $headers): string {
+		$lines = [];
+		foreach ($headers as $name => $value) {
+			if (str_starts_with($value, 'Bearer ')) {
+				$value = sprintf('Bearer *** (%d chars)', strlen($value) - 7);
+			}
+			$lines[] = $name . ': ' . $value;
+		}
+
+		return implode("\n", $lines);
 	}
 
 }

@@ -18,7 +18,7 @@ final readonly class TokenResult {
 	public static function fromArray(array $data): self {
 		return new self(
 			(string)($data['sessionToken'] ?? ''),
-			(int)($data['tokenExpiryTime'] ?? 0)
+			(int)($data['tokenExpiryTime'] ?? $data['tokenExpiriyTime'] ?? 0)
 		);
 	}
 

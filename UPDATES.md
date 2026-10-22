@@ -1,3 +1,15 @@
+### 2026-10-22 15:00
+- [Change]: `djia_ips_api_requests` gets a `request_headers` column (migration `add_request_headers_to_api_requests`); `IpsRequestClient` logs the sent headers with the bearer token masked as `Bearer *** (N chars)`; `wp djia-ips test-ips` prints them as `Headers:` above `Request:`. Old rows and callback rows keep `NULL`.
+
+### 2026-10-22 14:30
+- [Change]: `TokenResult` reads Payten's misspelled `tokenExpiriyTime` when `tokenExpiryTime` is absent; `TokenService` requires only `sessionToken`, so a response with the misspelled field no longer fails. Without either field the expiry is 0 and the token is not cached.
+
+### 2026-10-22 14:00
+- [Change]: `IpsRequestClient` missing field error names the similarly spelled field Payten sent (Levenshtein distance 2 or less), for example `tokenExpiriyTime` instead of `tokenExpiryTime`. The field itself is still not accepted.
+
+### 2026-10-22 13:30
+- [Change]: `wp djia-ips test-ips` prints each failed call as `METHOD URL (HTTP status, ms)`, request, response, error.
+
 ### 2026-10-22 13:00
 - [Change]: `djia_ips_api_requests` gets `method` and `url` columns (migration `add_method_url_to_api_requests`, `dbDelta` with the updated `ApiRequestRepository::schema()`); old rows keep `NULL`. `ApiRequestRepository::log()` takes `$method` and `$url` after `$endpoint`; `IpsRequestClient` logs `POST` and the full URL on every call, `CallbackController` logs `POST` and its own REST URL.
 - [Change]: `wp djia-ips test-ips` prints `METHOD URL (HTTP status, ms)`, then error, request and response of each failed call.

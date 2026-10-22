@@ -113,9 +113,10 @@ final readonly class IpsCommand {
 		if ($result['result'] !== 'success' || $attempt === null) {
 			foreach ($this->apiRequests->findAfter($last_log_id) as $row) {
 				WP_CLI::log(sprintf('%s %s (HTTP %s, %s ms)', $row['method'] ?? '-', $row['url'] ?? $row['endpoint'], $row['http_status'] ?? '-', $row['duration_ms'] ?? '-'));
-				WP_CLI::log(sprintf('Error: %s', $row['error'] ?? '-'));
+				WP_CLI::log(sprintf("Headers:\n%s", $row['request_headers'] ?? '-'));
 				WP_CLI::log(sprintf('Request: %s', $row['request_body'] ?? '-'));
 				WP_CLI::log(sprintf('Response: %s', $row['response_body'] ?? '-'));
+				WP_CLI::log(sprintf('Error: %s', $row['error'] ?? '-'));
 			}
 
 			WP_CLI::error('IPS payment could not be started.');
