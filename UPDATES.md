@@ -1,3 +1,6 @@
+### 2026-10-22 16:30
+- [Change]: `ReturnController` sends a failed or cancelled payment to the checkout page (`wc_get_checkout_url()`) with the C14 notice, not to the order pay page.
+
 ### 2026-10-22 16:00
 - [Change]: `IpsRequestClient::post()` takes `$plain_text_field`; when the response is not JSON, the trimmed body is returned under that key. `IpsApi::eCommerce()` passes `qrCodeURL`, because Payten answers with the bare QR URL (HTTP 200, `https://ips.pgw.payten.com:9092/paytenQrCode?transactionId=...`) and not with the `{"qrCodeURL": ...}` JSON of the spec. A JSON response still works as before. `generateToken` and `checkStatus` still require JSON.
 

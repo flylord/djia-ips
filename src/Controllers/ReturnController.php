@@ -49,7 +49,7 @@ final readonly class ReturnController {
 		match ($this->statusService->refresh($attempt)) {
 			AttemptStatus::Paid => $this->redirect($this->paidUrl($order)),
 			AttemptStatus::Failed, AttemptStatus::Cancelled => $this->redirect(
-				$order->get_checkout_payment_url(),
+				wc_get_checkout_url(),
 				__('IPS Plaćanje nije uspešno, vaš račun nije zadužen. Možete pokušati ponovo generisanjem novog IPS QR koda', 'djia-ips')
 			),
 			default => $this->redirect(
